@@ -11,36 +11,31 @@
     </style>
 </head>
 <body>
-    
+   
     <h1>மதி (MADHI)</h1>
     <button id="listenBtn">பேசுங்கள்</button>
     <p id="output">பட்டனை அழுத்திப் பேசத் தொடங்குங்கள்</p>
- 
     <script>
-        const API_KEY = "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";
+        // உங்க Cloudflare Worker URL-ஐ இங்கே போடுங்க (முடிவில் slash வேண்டாம்)
+        const WORKER_URL = "https://your-worker-name.your-subdomain.workers.dev";
         const listenBtn = document.getElementById('listenBtn');
         const output = document.getElementById('output');
- 
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
- 
         if (SpeechRecognition) {
             const recognition = new SpeechRecognition();
             recognition.lang = 'ta-IN';
- 
             listenBtn.addEventListener('click', () => {
                 recognition.start();
                 output.innerText = "கேட்டுக் கொண்டிருக்கிறேன்...";
             });
- 
             recognition.onresult = async (event) => {
                 const text = event.results[0][0].transcript;
                 output.innerText = "நீங்கள் கூறியது: " + text;
-                
+               
                 try {
-                    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+                    const response = await fetch('https://lively-meadow-a6a6.ajilkumarm.workers.dev/openai/v1/chat/completions', {
                         method: 'POST',
                         headers: {
-                            'Authorization': `Bearer ${API_KEY}`,
                             'Content-Type': 'application/json'
                         },
                         body: JSON.stringify({
@@ -51,18 +46,14 @@
                             ]
                         })
                     });
- 
                     if (!response.ok) throw new Error('API பிழை');
- 
                     const data = await response.json();
                     const reply = data.choices[0].message.content;
- 
                     output.innerText = "மதி: " + reply;
- 
                     const utterance = new SpeechSynthesisUtterance(reply);
                     utterance.lang = 'ta-IN';
                     window.speechSynthesis.speak(utterance);
-                    
+                   
                 } catch (error) {
                     output.innerText = "பிழை: " + error.message;
                 }
